@@ -7,20 +7,23 @@ host's side and the terminal's own log and reports pass or fail.
 
 It contains:
 
-- **The `pos-host` MCP connection**, locked to your own terminal ID. You can't see or change other
-  people's terminals.
-- **`/pos-test-host:setup`**: checks your machine, terminal and settings. Read only.
+- **The `pos-host` MCP connection.** Claude claims your terminal's terminal IDs (TIDs) on the host,
+  one per acquirer, and works only on those. Other people's agents can't use TIDs you hold, and yours
+  can't use theirs.
+- **`/pos-test-host:setup`**: checks your machine and terminal, finds the terminal's acquirers and
+  TIDs, and claims them once you agree.
 - **`/pos-test-host:test-round`**: runs a round of tests. With no arguments it runs the standard
   round: normal sale, decline, receive error, reversal, and settlement with batch upload.
 
 ## Before you start
 
 - Claude Code 2.1.275 or later, signed in.
-- **Read access to this repository on GitHub**, with git able to reach it from your machine (an SSH
-  key on GitHub, or `gh auth login` then `gh auth setup-git`). Without an SSH key, also set
-  `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`.
-- **Your own terminal ID (TID)**, assigned by the team. Don't use someone else's: the host has no
-  login and trusts the TID in your settings.
+- If this repository is private: read access to it on GitHub, with git able to reach it from your
+  machine (an SSH key on GitHub, or `gh auth login` then `gh auth setup-git`). Without an SSH key,
+  also set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`.
+- **Terminals assigned to you**, with TIDs nobody else uses. You don't type the TIDs anywhere: setup
+  reads them from the terminal. The host has no login, so claims stop accidents, not misuse.
+- **A name of your own**, used as your agent's name. Two people with the same name count as one.
 - The test host's address, for example `pos-host.internal:8590`.
 - For the terminal checks: Android platform-tools (`adb`), the terminal on USB with USB debugging on.
   Without them Claude checks the host's side only.
@@ -34,7 +37,7 @@ claude plugin marketplace add rajasinghe/pos-test-plugins
 ```
 
 ```bash
-claude plugin install pos-test-host@pos-test-plugins --config host=<host address> --config pos_tid=<your TID> --config agent_name=<your name>
+claude plugin install pos-test-host@pos-test-plugins --config host=<host address> --config agent_name=<your name>
 ```
 
 Without the `--config` values, Claude Code asks for them when the plugin is enabled. The same can
@@ -56,7 +59,8 @@ Point your terminal at the host's terminal address (ask the team, or run setup a
 /pos-test-host:setup
 ```
 
-Fix anything it reports, then:
+It finds your terminal's acquirers and their TIDs, asks you to confirm they are yours, and claims
+them. Fix anything it reports, then:
 
 ```
 /pos-test-host:test-round
@@ -66,8 +70,26 @@ Or ask for specific tests, for example `/pos-test-host:test-round a 51 decline a
 the sale only`, or just ask Claude in your own words. Claude tells you what to run on the terminal
 before each test; say when it's done.
 
+If your terminal has several acquirers with different TIDs, Claude asks which one to test, or runs
+the round on each in turn.
+
 Every override Claude sets shows in the desktop app's Overrides tab with an MCP badge and your name.
 Overrides expire on their own, and Claude clears what it set at the end of a round.
+
+## Claims
+
+- A claim on a TID ends after some hours without use (8 by default), or at most a day after it was
+  made. Ask Claude to release your terminal when you're done, so a colleague can use it straight away.
+- If setup says a TID is held by someone else, ask them to release it, or ask a tester to release it
+  from the desktop app.
+- Moving to another terminal: run `/pos-test-host:setup` again on it. With two terminals plugged in,
+  setup asks which one is under test.
+
+## Upgrading from 0.1.0
+
+Version 0.1.0 asked for your TID at install and stayed locked to it. From 0.2.0 Claude claims TIDs
+instead. After updating, start a new session and run `/pos-test-host:setup`. The old TID setting is
+no longer used.
 
 ## Change your settings
 

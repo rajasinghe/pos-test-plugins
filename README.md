@@ -4,7 +4,7 @@ Claude Code plugins for testing POS terminals against a POS test host.
 
 | Plugin | What it does |
 |---|---|
-| [pos-test-host](plugins/pos-test-host/README.md) | Connects Claude to the test host's MCP endpoint for your own terminal ID, checks your setup, and runs rounds of terminal tests: declines, receive errors, reversals, settlement and more |
+| [pos-test-host](plugins/pos-test-host/README.md) | Connects Claude to the test host's MCP endpoint, claims your terminal's IDs, checks your setup, and runs rounds of terminal tests: declines, receive errors, reversals, settlement and more |
 
 Add this marketplace once:
 

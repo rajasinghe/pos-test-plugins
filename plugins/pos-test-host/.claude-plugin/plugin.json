@@ -1,20 +1,22 @@
 {
   "name": "pos-test-host",
-  "version": "0.1.0",
-  "description": "Test POS terminals against the POS test host: set host behaviour per terminal through MCP, check the terminal's own log over adb, and report results.",
-  "author": { "name": "POS QA" },
-  "keywords": ["pos", "iso8583", "emv", "testing", "mcp"],
+  "version": "0.2.0",
+  "description": "Test POS terminals against the POS test host: claim your terminal's TIDs, set host behaviour per TID through MCP, check the terminal's own log over adb, and report results.",
+  "author": {
+    "name": "POS QA"
+  },
+  "keywords": [
+    "pos",
+    "iso8583",
+    "emv",
+    "testing",
+    "mcp"
+  ],
   "userConfig": {
     "host": {
       "type": "string",
       "title": "Test host address",
       "description": "The host's API address and port, without http://, for example 10.0.0.5:5000 or pos-host.internal:8590.",
-      "required": true
-    },
-    "pos_tid": {
-      "type": "string",
-      "title": "Your terminal ID (TID)",
-      "description": "The TID assigned to you for testing, as configured on your terminal (field 41), for example 12345678.",
       "required": true
     },
     "agent_name": {

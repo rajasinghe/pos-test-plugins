@@ -13,6 +13,9 @@ allowed-tools:
 The user is at the terminal. You set how the host answers through the `pos-host` MCP tools, the user
 runs each transaction, and you check both sides. You cannot start a transaction yourself.
 
+The host only lets you act on terminal ids (TIDs) you have claimed. A terminal has one TID per
+acquirer; some apps use the same TID for several. Every override is set on one TID.
+
 Tests requested: $ARGUMENTS
 
 If that is empty, run the standard round below. If it names tests, run those, using
@@ -20,14 +23,21 @@ If that is empty, run the standard round below. If it names tests, run those, us
 
 ## Before the first test
 
-1. `host_info` and `check_overrides`. If either fails, stop and suggest `/pos-test-host:setup`.
-2. If this TID has overrides, list them with who set them and ask before clearing them.
-3. If `listener.suspended` is true, wait or ask: it affects every terminal on the host.
-4. Tell the user the plan in a short numbered list, one line per test with the expected outcome.
+1. `my_terminals`. If you hold no TIDs, run the steps of `/pos-test-host:setup` first: find the
+   terminal's TIDs and claim them with the user's agreement. If a TID is held by another agent, stop
+   and tell the user who holds it.
+2. **Pick the TID to test.** If you hold one, use it. If you hold several, ask which acquirer the
+   user wants to test, or whether to run the round on each in turn. Tell the user which card or
+   transaction type reaches each acquirer if you know it (for example AMEX cards go to an AMEX
+   acquirer). Pass `tid` on every call from here on.
+3. `host_info` and `check_overrides` for that TID. If they fail, stop and suggest `/pos-test-host:setup`.
+4. If the TID has overrides, list them with who set them and ask before clearing them.
+5. If `listener.suspended` is true, wait or ask: it affects every terminal on the host.
+6. Tell the user the plan in a short numbered list, one line per test with the expected outcome.
 
 ## Each test
 
-1. **Set the override** with `set_override` or `reject_settlement`.
+1. **Set the override** with `set_override` or `reject_settlement`, with the `tid` under test.
    - Always give `minutes` (30 is enough) and a `note` naming the test, for example
      `"test 3: receive error"`. Testers see it in the desktop app.
    - To hit only the sale and not its reversal, use `match: {"mti": "0200", "processingCode": "000000"}`.
@@ -37,10 +47,11 @@ If that is empty, run the standard round below. If it names tests, run those, us
    matters) and what the terminal should show. Then end your turn and wait for the user to say it is
    done. Don't call `wait_for_transaction` before the user has had the chance to act, as it blocks for
    up to two minutes.
-3. **Read the host's side.** `get_transactions` with `since` set to the `serverTime` from step 1.
+3. **Read the host's side.** `get_transactions` (same `tid`) with `since` set to the `serverTime` from step 1.
    If it is empty, call `wait_for_transaction` with the same `since` and the expected `mti`. If still
-   nothing arrives, run the terminal log check below to see where the terminal sent, and stop the
-   round if it isn't this host.
+   nothing arrives, run the terminal log check below. If the terminal sent to another host, or used
+   another TID (another acquirer, for example after choosing a different card type), stop and tell the
+   user.
 4. **Read the terminal's side.** Run `"${CLAUDE_PLUGIN_ROOT}/scripts/terminal-log.sh" 5` (minutes to
    look back). Find:
    - `onConnect host=` - which host it sent to
@@ -81,6 +92,9 @@ Clear the override from test 2 before test 3. Clear the settlement reject after 
 
 ## Finish
 
-1. `clear_override` and confirm with `check_overrides` that nothing of yours is left.
-2. Report a table: test, what you set, what the host saw (MTI, STAN, response code), what the terminal
+1. `clear_override` on every TID you tested, and confirm with `check_overrides` that nothing of yours
+   is left.
+2. Ask whether to keep the claims for more testing or `release_terminal` them. They expire anyway
+   after some hours without use.
+3. Report a table: TID, test, what you set, what the host saw (MTI, STAN, response code), what the terminal
    did, pass or fail. Then list findings, if any, and anything you couldn't check.
