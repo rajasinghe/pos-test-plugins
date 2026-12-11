@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "pos-host": {
+      "type": "http",
+      "url": "http://${user_config.host}/mcp/${user_config.pos_tid}?agent=${user_config.agent_name}"
+    }
+  }
+}

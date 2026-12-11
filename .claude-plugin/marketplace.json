@@ -1,0 +1,15 @@
+{
+  "name": "pos-test-plugins",
+  "owner": { "name": "POS QA" },
+  "metadata": {
+    "description": "Claude Code plugins for testing POS terminals against the POS test host."
+  },
+  "plugins": [
+    {
+      "name": "pos-test-host",
+      "source": "./plugins/pos-test-host",
+      "description": "Drive the POS test host through MCP to test how a terminal handles declines, receive errors, reversals and settlement.",
+      "category": "testing"
+    }
+  ]
+}
