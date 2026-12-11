@@ -54,3 +54,22 @@ Docker's userland proxy or rootless Podman's port forwarding, the proxy accepts 
 then closes it, so the terminal may report a receive error instead of a connect error. Check this on
 the real deployment. A terminal with a backup host configured tries it after a refused connect.
 
+
+## ECR result codes
+
+When `ecr.sh` started the transaction, its `result.responseCode` is a third check. In the SBC app's
+fixed-length ECR interface:
+
+| Outcome | ECR result |
+|---|---|
+| Approved | `00` |
+| Declined by the host | the host's code, for example `05`, `51` |
+| Receive error (no reply, dropped connection, unreadable reply) | `E8` |
+| Connect failure | `E6` |
+| Reversal pending blocks the sale | `RP` |
+| Host approved, card declined | `R2` |
+| No card presented in time | `TO` |
+| Cancelled on the terminal | `CN` |
+| Wrong password, or another error | `ER` |
+
+Other apps with the same ECR module may map some outcomes differently; report what you see.

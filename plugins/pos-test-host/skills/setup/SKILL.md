@@ -10,12 +10,17 @@ allowed-tools:
   - Bash(ANDROID_SERIAL=* "${CLAUDE_PLUGIN_ROOT}/scripts/check-setup.sh")
   - Bash(ANDROID_SERIAL=* "${CLAUDE_PLUGIN_ROOT}/scripts/terminal-acquirers.sh")
   - Bash(ANDROID_SERIAL=* "${CLAUDE_PLUGIN_ROOT}/scripts/terminal-acquirers.sh" *)
+  - Bash("${CLAUDE_PLUGIN_ROOT}/scripts/ecr.sh" detect)
+  - Bash("${CLAUDE_PLUGIN_ROOT}/scripts/ecr.sh" status)
+  - Bash(ANDROID_SERIAL=* "${CLAUDE_PLUGIN_ROOT}/scripts/ecr.sh" detect)
+  - Bash(ANDROID_SERIAL=* "${CLAUDE_PLUGIN_ROOT}/scripts/ecr.sh" status)
 ---
 
 # Set up POS testing
 
-Work through these steps, then report. Nothing here changes the terminal or this machine. The only
-change on the host is claiming TIDs, and only after the user agrees.
+Work through these steps, then report. Nothing here changes the terminal or this machine; the ECR
+status check only wakes the terminal's screen. The only change on the host is claiming TIDs, and only
+after the user agrees.
 
 ## 1. The host, through MCP
 
@@ -61,7 +66,22 @@ testing, then call `claim_terminal` with them in one call.
 - TIDs you already hold are simply renewed.
 - If the user only wants some acquirers tested, claim only those.
 
-## 5. Compare and report
+## 5. ECR
+
+Run `"${CLAUDE_PLUGIN_ROOT}/scripts/ecr.sh" detect`. It reads the payment app's ECR settings and finds
+how this machine reaches it; it sends nothing. If `usable` is true, run `ecr.sh status` once: `ok:
+true` means test rounds can start transactions themselves and the user only presents the card.
+
+If it isn't usable, list its `problems` and `fixes`. The settings are in the payment app's ECR
+settings on the terminal (ECR on, format Fixed_Length, mode USB, or TCP_IP on Windows) and take effect
+when the app's home screen shows again. ECR is optional: without it the user runs each transaction
+from the menus.
+
+`passwordSet` false means void and settlement can't go over ECR. If the user wants them to, they set
+`ECR_PWD` to the terminal's password in their own environment, for example in the `env` section of
+`~/.claude/settings.json`. Never ask for the password or set it yourself.
+
+## 6. Compare and report
 
 One line per check, each marked OK, PROBLEM or UNKNOWN, then what to do about each problem:
 
@@ -73,6 +93,7 @@ One line per check, each marked OK, PROBLEM or UNKNOWN, then what to do about ea
 | Terminal sends to this host | the terminal's last connection equals `host_info.terminalAddress` |
 | Clean start | no overrides on the claimed TIDs, listener not suspended, no all-terminals settlement reject |
 | No duplicate tools | no hand-added MCP entry points at a test host |
+| ECR usable (optional) | `ecr.sh detect` usable and `ecr.sh status` ok |
 
 Notes for the report:
 

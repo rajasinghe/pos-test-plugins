@@ -1,7 +1,7 @@
 {
   "name": "pos-test-host",
-  "version": "0.2.0",
-  "description": "Test POS terminals against the POS test host: claim your terminal's TIDs, set host behaviour per TID through MCP, check the terminal's own log over adb, and report results.",
+  "version": "0.3.0",
+  "description": "Test POS terminals against the POS test host: claim your terminal's TIDs, set host behaviour per TID through MCP, start transactions over the payment app's ECR interface, check the terminal's own log over adb, and report results.",
   "author": {
     "name": "POS QA"
   },
